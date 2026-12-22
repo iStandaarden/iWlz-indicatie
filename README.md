@@ -1,106 +1,36 @@
-# iWlz-Indicatieregister 3 (In Ontwikkeling)
-**iWlz-Indicatieregister bevat de [Graphql-schema](/gql-specificatie) koppelvlak specificatie en voorgeschreven [GraphQL-query templates](/gql-query/) voor het raadplegen van Wlz Indicatiegegevens in het indicatieregister en de [notificaties](/notificaties) verzonden vanuit het indicatieregister.**
+# iWlz-indicatie: Indicatieregister 3
 
-Het indicatieregister is in beheer bij het CIZ en is onderdeel van het iWlz-netwerkmodel.
+> [!IMPORTANT]
+> **De documentatie is verhuisd.**
+> De beschrijvingen van de notificaties, het raadplegen, de toegangscontrole en de autorisatiematrix staan niet meer in deze repository. Je vindt ze op de site **[Koppelvlakspecificaties iWlz Netwerkmodel](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/)**, onder [Indicatieregister](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/).
 
-> [!NOTE] 
-> [![Latest Release](https://img.shields.io/github/v/release/iStandaarden/iWlz-Indicatie?filter=v.Indicatieregister-3*&label=latest%20release&style=flat-square)](https://github.com/iStandaarden/iWlz-indicatie/releases)
-> ![Release Date](https://img.shields.io/github/release-date/iStandaarden/iWlz-Indicatie?filter=v.Indicatieregister-3*&label=latest%20release&style=flat-square). 
-> [![Static Badge](https://img.shields.io/badge/changelog-here-BA2BE2)](https://github.com/iStandaarden/iWlz-indicatie/releases)
+Deze repository bevat het GraphQL-schema en de query-templates van het Indicatieregister. Het CIZ is bronhouder van dit register, dat onderdeel is van het iWlz Netwerkmodel.
 
-## Inhoudsopgave
-- [iWlz-Indicatieregister 3 (In Ontwikkeling)](#iwlz-indicatieregister-3-in-ontwikkeling)
-  - [Inhoudsopgave](#inhoudsopgave)
-  - [Onderdelen](#onderdelen)
-    - [Graphql-schema](#graphql-schema)
-    - [Graphql-query](#graphql-query)
-    - [Open Agent Policy](#open-agent-policy)
-    - [Notificaties](#notificaties)
-  - [**Raadplegen Indicatieregister**](#raadplegen-indicatieregister)
-    - [Autorisatieregels en autorisatiematrix](#autorisatieregels-en-autorisatiematrix)
-  - [Aanvullende Documentatie](#aanvullende-documentatie)
-    - [Informatiemodel](#informatiemodel)
-    - [GraphQL](#graphql)
-    - [Open Agent Policy](#open-agent-policy-1)
-  - [Meer informatie](#meer-informatie)
-  - [Contactpersonen:](#contactpersonen)
+**Status:** in ontwikkeling, de specificaties kunnen nog wijzigen. De lopende versie, Indicatieregister 2, staat op de branch [Indicatieregister-2](https://github.com/iStandaarden/iWlz-indicatie/tree/Indicatieregister-2).
 
-## Onderdelen
-De koppelvlak specificatie van het Indicatieregister maakt onderdeel uit van de **iStandaard iWlz**. De specificaties van de andere onderdelen, zoals ERD, regels, procesbeschrijving, autorisatieregels, notificatie-typen staan in het [Informatiemodel iWlz](https://informatiemodel.istandaarden.nl/) dat te vinden is via de website: [https://informatiemodel.istandaarden.nl/](https://informatiemodel.istandaarden.nl/)
+## Wat staat waar
 
-![onderdelen](/src/Onderdelen_Netwerk.png)
-v.l.n.r. Raadpleger doet via GraphQL-query een raadpleging. Open Policy agent controleert of query voldoet aan autorisatie-regels van dat register. GraphQL-schema definieert het data-schema van het register.
+| Onderdeel | Plek |
+|:--|:--|
+| GraphQL-schema | [gql-specificatie](gql-specificatie/) in deze repository |
+| Query-templates per rol | [gql-query](gql-query/) in deze repository |
+| Notificaties | [Koppelvlakspecificatie: notificaties](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/indicatieregister-3/notificaties/) |
+| Use-cases voor het raadplegen | [Koppelvlakspecificatie: raadplegen](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/indicatieregister-3/raadplegen/) |
+| Toegangscontrole per use-case | [Koppelvlakspecificatie: toegangscontrole](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/indicatieregister-3/toegangscontrole/) |
+| Autorisatiematrix | [Koppelvlakspecificatie: autorisatiematrix](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/indicatieregister-3/autorisatiematrix/) |
+| Gegevensmodel, regels en codelijsten | [Informatiemodel Indicatieregister 3](https://informatiemodel.istandaarden.nl/informatiemodel/iwlz/netwerk/indicatieregister-3/) |
+| Algemene afspraken over het netwerk | [Afsprakenstelsel iWlz](https://istandaarden.github.io/Afsprakenstelsel-iWlz/current/) |
 
-### Graphql-schema 
-De [Graphql-schema specificatie](/gql-specificatie/) is bedoelt voor implementatie door de bronhouder en beschrijft hoe de data aan elkaar is gerelateerd. 
+Nieuw met de koppelvlakspecificaties? Begin met de [leeswijzer](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/leeswijzer/).
 
-> [!NOTE]
-> De graphql-specificatie is te vinden in de folder [**/gql-specificatie**](/gql-specificatie/). 
+## Scopes
 
-### Graphql-query
-De [Graphql-queries](/gql-query/) beschrijven het template hoe een raadpleger vanuit zijn rol informatie kan raadplegen. Deze template volgt altijd het GraphQL-schema maar moet op bepaalde momenten aan vaste patronen voldoen vanwege de geldende autorisatie. Gaat een raadpleger buiten dit patroon dan zal de vraag worden afgekeurd en krijgt de raadpleger geen inzicht in de data. 
+De scopes staan in het Afsprakenstelsel: voor raadplegen in het [uitwisselprofiel Indicatie](https://istandaarden.github.io/Afsprakenstelsel-iWlz/current/uitwisselprofiel/uitwisselprofiel_indicatie/#82-nid-netwerkstelsel-scopes), en daarnaast voor [notificeren](https://istandaarden.github.io/Afsprakenstelsel-iWlz/current/applicatie/diensten/notificeren-en-melden/#34-scopes-voor-notificeren) en [melden](https://istandaarden.github.io/Afsprakenstelsel-iWlz/current/applicatie/diensten/notificeren-en-melden/#44-scopes-voor-melden).
 
-> [!NOTE]
-> Het overzicht van de beschikbare templates inclusief een toelichting voor welke partij de template is en autorisatieflow is te vinden in de folder [**/gql-query**](/gql-query/) staat .
+## Versies
 
-### Open Agent Policy
-De Open Agent Policy controleert of een query voldoet aan de daarvoor afgesproken template. De policy is gebaseerd op de autorisatieregels van dat register. 
+Alle versies staan bij de [releases](https://github.com/iStandaarden/iWlz-indicatie/releases). De documentatie die vroeger in deze repository stond, is terug te vinden in de releases van vóór de verhuizing.
 
-De policy is beschikbaar in: @@@ nog te bepalen.
+## Bijdragen
 
-> [!NOTE]
-> De functionele beschrijving van de toegangscontrole per raadpleging is beschikbaar in de folder **[/raadplegen](/raadplegen/)**
-
-### Notificaties
-Met een notificatie wordt een netwerk-deelnemer op de hoogte gebracht door een bronhouder dat er nieuwe (of gewijzigde) informatie is die directe of afgeleide betrekking heeft op die deelnemer. De notificatie bevat informatie die de deelnemer in staat stelt de relevante informatie te raadplegen bij de bron. Een notificatie loopt altijd van bron naar deelnemer.
-
-> [!NOTE]
-> De notificaties vanuit het Indicatieregister zijn te vinden in de folder [**/notificaties**](/notificaties/)
-
-## **Raadplegen Indicatieregister**
-
-Het raadplegen van het Indicatieregister is gebonden aan voorwaarden. De raadpleger moet bevoegd zijn én het vastgestelde raadpleegpatroon volgen. Dit patroon is essentieel voor het valideren van de toestemming. 
-
-Als dat patroon niet wordt gevolgd — bijvoorbeeld door ontbrekende autorisatie, onjuiste of incomplete input, of het opvragen van ongeoorloofde gegevens — wordt de toegang geweigerd of het resultaat beperkt.
-
-Use-cases beschrijven hoe een deelnemer het register correct raadpleegt.
-
-### Autorisatieregels en autorisatiematrix
-De toegang tot gegevens is vastgelegd doormiddel van **Autorisatieregels** en de **Autorisatiematrix**. De [autorisatieregels](https://informatiemodel.istandaarden.nl/informatiemodel/iwlz/netwerk/indicatieregister-3/regels/autorisatieregel/) zijn te vinden in het Informatiemodel Indicatieregister 3 (via [hier](https://informatiemodel.istandaarden.nl/informatiemodel/iwlz/netwerk/indicatieregister-3/regels/autorisatieregel/)) en de [autorisatiematrix](/raadplegen/autorisatiematrix_indicatieregister.md) is [hier](/raadplegen/autorisatiematrix_indicatieregister.md) te vinden.
-
-
-> [!NOTE]
-> De functionele beschrijving van per raadpleging per deelnemer is beschikbaar in de folder **[/raadplegen](/raadplegen/)**
-
-Meer informatie over de structuur van het raadplegen en het valideren ervan is te lezen in het [Afsprakenstelsel iWlz - Raadplegen](https://wlz.atlassian.net/wiki/x/KgpgAQ)
-
-
-## Aanvullende Documentatie
-
-### Informatiemodel
-
-![informatiemodel](/src/Informatiemodel-sml.png)
-
-Ondersteunende documentatie is te vinden in het Informatiemodel, via de website [https://informatiemodel.istandaarden.nl/](https://informatiemodel.istandaarden.nl/) en daar de gewenste versie te selecteren (zie ook in de tabel hierboven voor een directe verwijzing).
-
-### GraphQL
-![GraphQL](/src/GraphQL-logo-sml.png) 
-
-zie [GraphQL.org](https://graphql.org) 
-
-### Open Agent Policy
-![OPA](/src/OPA-logo-sml.png) 
-
-zie [Open Agent Policy](https://www.openpolicyagent.org) en [documentatie](https://www.openpolicyagent.org/docs/latest/)
-
-## Meer informatie
-* Actieprogramma iWlz: van keten naar netwerk: [het Actieprogramma iWlz](https://www.istandaarden.nl/iwlz/actieprogramma/index "Over Actieprogramma iWlz")
-* Informatiemodel iStandaarden iWlz: [Informatiemodellen](https://informatiemodel.istandaarden.nl)
-* Portaal voor iStandaarden in de
-Zorg en Ondersteuning: [homepagina iStandaarden](https://www.istandaarden.nl)
-
-## Contactpersonen:
-* Dennis de Gouw - [@dennisdegouw](http://github.com/dennisdegouw)
-* Remo van Rest - [@rvanrest](https://github.com/rvanrest)
-
-
+Deze repository wordt onderhouden door iStandaarden. Vragen, fouten en voorstellen kun je melden via de [issues](https://github.com/iStandaarden/iWlz_RequestForChange/issues/new/choose).
