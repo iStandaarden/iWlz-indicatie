@@ -77,7 +77,9 @@ jobs:
           [ "${#SCHEMAS[@]}" -gt 0 ] || stop "Geen .graphql-bestand in gql-specificatie/."
 
           # Releasetekst
-          gewijzigd() { git diff --quiet "$VORIGE" "$SHA" -- "$1" && echo nee || echo ja; }
+          # Alleen .graphql-bestanden tellen (in git-pathspecs gaat * ook door
+          # submappen heen); een gewijzigde README is geen wijziging van het koppelvlak.
+          gewijzigd() { git diff --quiet "$VORIGE" "$SHA" -- "$1/*.graphql" && echo nee || echo ja; }
           NOTES="$RUNNER_TEMP/release.md"
           {
             echo "Koppelvlakspecificatie ${BRANCH//_/.}, versie $VERSIE."
@@ -88,8 +90,8 @@ jobs:
             if [ -n "$VORIGE" ]; then
               echo "| Onderdeel | Gewijzigd sinds \`$VORIGE\` |"
               echo "|---|---|"
-              echo "| Schema (\`gql-specificatie/\`) | $(gewijzigd gql-specificatie) |"
-              echo "| Querytemplates (\`gql-query/\`) | $(gewijzigd gql-query) |"
+              echo "| Schema (\`gql-specificatie/*.graphql\`) | $(gewijzigd gql-specificatie) |"
+              echo "| Querytemplates (\`gql-query/**/*.graphql\`) | $(gewijzigd gql-query) |"
               echo
               echo "[Alle wijzigingen](https://github.com/$GITHUB_REPOSITORY/compare/$VORIGE...$TAG)"
             else
