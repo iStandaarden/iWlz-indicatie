@@ -1,0 +1,114 @@
+# Publiceert een versie van de koppelvlakspecificatie: tag plus GitHub-release.
+# Hetzelfde bestand in alle GraphQL-repo's, op elke branch met een registerrelease:
+#   .github/workflows/releaseBuild.yml
+# Start: Actions > Versie publiceren > Run workflow, en kies de branch van de
+# registerrelease. De tag wordt <branch>/v<versie>, bijv. Indicatieregister-3/v1.7.1.
+name: Versie publiceren
+
+on:
+  workflow_dispatch:
+    inputs:
+      versie:
+        description: 'Versie zonder v, bijv. 1.7.1 of 1.0.0-rc.5'
+        required: true
+        type: string
+      informatiemodel:
+        description: 'Versie van het informatiemodel waarop dit is gebaseerd, bijv. 1.6.2'
+        required: true
+        type: string
+      commit:
+        description: 'Commit op deze branch (leeg = laatste commit)'
+        required: false
+        type: string
+      toelichting:
+        description: 'Korte toelichting voor in de release'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versie-publiceren
+  cancel-in-progress: false
+
+jobs:
+  publiceer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag en release maken
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          VERSIE: ${{ inputs.versie }}
+          INFORMATIEMODEL: ${{ inputs.informatiemodel }}
+          COMMIT: ${{ inputs.commit }}
+          TOELICHTING: ${{ inputs.toelichting }}
+        run: |
+          set -euo pipefail
+          stop() { echo "::error::$1"; exit 1; }
+
+          # Invoer controleren
+          [[ "$BRANCH" =~ ^(Indicatieregister|Bemiddelingsregister|Leveringsregister)-[0-9]+(_[0-9]+)?$ ]] \
+            || stop "Kies de branch van een registerrelease, niet '$BRANCH'."
+          N='(0|[1-9][0-9]*)'
+          [[ "$VERSIE" =~ ^$N\.$N\.$N(-rc\.[1-9][0-9]*)?$ ]] \
+            || stop "Ongeldige versie '$VERSIE'. Gebruik 1.7.1 of 1.0.0-rc.5."
+          [[ "$INFORMATIEMODEL" =~ ^[0-9][0-9A-Za-z.-]*$ ]] \
+            || stop "Ongeldige versie van het informatiemodel: '$INFORMATIEMODEL'."
+          SHA=$(git rev-parse --verify --quiet --end-of-options "${COMMIT:-HEAD}^{commit}") \
+            || stop "Commit '$COMMIT' bestaat niet."
+          git merge-base --is-ancestor "$SHA" HEAD \
+            || stop "Commit $SHA staat niet op $BRANCH."
+
+          TAG="$BRANCH/v$VERSIE"
+          VORIGE=$(git describe --tags --abbrev=0 --match "$BRANCH/v*" --exclude "$TAG" "$SHA" 2>/dev/null || true)
+
+          # Schema's van precies deze commit
+          mkdir -p "$RUNNER_TEMP/schema"
+          git archive "$SHA" gql-specificatie | tar -x -C "$RUNNER_TEMP/schema"
+          shopt -s nullglob
+          SCHEMAS=("$RUNNER_TEMP"/schema/gql-specificatie/*.graphql)
+          [ "${#SCHEMAS[@]}" -gt 0 ] || stop "Geen .graphql-bestand in gql-specificatie/."
+
+          # Releasetekst
+          gewijzigd() { git diff --quiet "$VORIGE" "$SHA" -- "$1" && echo nee || echo ja; }
+          NOTES="$RUNNER_TEMP/release.md"
+          {
+            echo "Koppelvlakspecificatie ${BRANCH//_/.}, versie $VERSIE."
+            echo
+            echo "Gebaseerd op informatiemodel $INFORMATIEMODEL ([wijzigingsoverzicht](https://informatiemodel.istandaarden.nl/informatiemodel/wijzigingsoverzicht/))."
+            if [ -n "$TOELICHTING" ]; then echo; printf '%s\n' "$TOELICHTING"; fi
+            echo
+            if [ -n "$VORIGE" ]; then
+              echo "| Onderdeel | Gewijzigd sinds \`$VORIGE\` |"
+              echo "|---|---|"
+              echo "| Schema (\`gql-specificatie/\`) | $(gewijzigd gql-specificatie) |"
+              echo "| Querytemplates (\`gql-query/\`) | $(gewijzigd gql-query) |"
+              echo
+              echo "[Alle wijzigingen](https://github.com/$GITHUB_REPOSITORY/compare/$VORIGE...$TAG)"
+            else
+              echo "Eerste versie van deze registerrelease met een versietag."
+            fi
+          } > "$NOTES"
+
+          # Tag: nooit verplaatsen. Bestaat hij al op deze commit (met de hand
+          # gezet), dan komt alleen de release erbij.
+          if BESTAAND=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}"); then
+            [ "$BESTAAND" = "$SHA" ] || stop "Tag $TAG bestaat al op $BESTAAND. Kies een nieuwe versie."
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" "$SHA" -m "$TAG (informatiemodel $INFORMATIEMODEL)"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          OPTIES=(--verify-tag --latest=false --title "${BRANCH//_/.} v$VERSIE" --notes-file "$NOTES")
+          if [[ "$VERSIE" == *-rc.* ]]; then OPTIES+=(--prerelease); fi
+          gh release create "$TAG" "${SCHEMAS[@]}" "${OPTIES[@]}"
+          cat "$NOTES" >> "$GITHUB_STEP_SUMMARY"
