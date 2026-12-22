@@ -1,5 +1,5 @@
-# Query-templates voor de Zorgaanbieder
+# Query-templates voor de zorgaanbieder
 
-Hier staan de query templates die de zorgaanbieder kan gebruiken voor het raadplegen van gegevens in het Indicatieregister. De templates dienen als voorbeeld hoe de query opgebouwd moet worden. De structuur en bepaalde verplichte parameters zijn nodig om te voldoen aan de autorisatie-policies.
+Met deze templates raadpleegt de zorgaanbieder gegevens in het Indicatieregister. De opbouw en de verplichte parameters zijn nodig voor de toegangscontrole.
 
-Ga naar [Raadplegen](/iWlz-indicatie/raadplegen/README.md) voor meer uitleg.
+Wanneer je welke query gebruikt, staat bij [Raadplegen](https://istandaarden.github.io/koppelvlakspecificatie-netwerkmodel/current/indicatieregister/indicatieregister-2/raadplegen/) in de koppelvlakspecificatie.
